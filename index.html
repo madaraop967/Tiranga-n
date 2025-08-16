@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>3 Number Prediction - panal+website</title>
+<link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Basic styling for the body */
+body{
+    margin:0;
+    font-family:'El Messiri',sans-serif;
+    background: linear-gradient(135deg,#6a11cb,#2575fc);
+    overflow:hidden;
+}
+
+/* The iframe for the website in the background */
+#game-iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:none;z-index:0;}
+
+/* Panel styling - INCREASED SIZE */
+.top-panel{
+    position:fixed;
+    top:15px;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:1000;
+}
+.top-card{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    background:rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(15px);
+    color:white;
+    border-radius:24px;
+    padding:12px 20px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.3);
+    width: 90vw;
+    max-width: 450px;
+    box-sizing: border-box;
+}
+.dot-live{width:10px;height:10px;border-radius:50%;background:red;animation:blink 1s infinite;}
+@keyframes blink{50%{opacity:0.4}}
+.panel-item{display:flex;align-items:center;gap:10px;font-size:16px;}
+.number-circle{width:40px;height:40px;border-radius:50%;background:white;color:black;display:flex;align-items:center;justify-content:center;font-weight:900;box-shadow:0 3px 8px rgba(0,0,0,0.3);margin:0 6px;}
+.result-circle{width:32px;height:32px;border-radius:50%;color:black;display:flex;align-items:center;justify-content:center;font-weight:800;box-shadow:0 2px 5px rgba(0,0,0,0.15);}
+.close-btn{background:none;border:none;font-size:18px;color:white;cursor:pointer;padding:6px 10px;border-radius:8px;}
+
+/* FAB button */
+.fab{position:fixed;bottom:20px;right:20px;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#ff512f,#dd2476);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,0.3);z-index:1000;}
+.fab svg{width:28px;height:28px;fill:white;}
+
+/* History overlay - MODIFIED */
+.history-overlay{
+    display:none;
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%, -50%);
+    width:90%;
+    max-width:400px;
+    background-color:rgba(37, 117, 252, 0.15);
+    backdrop-filter: blur(15px);
+    border-radius:15px;
+    box-shadow:0 8px 25px rgba(0,0,0,0.3);
+    z-index:2000;
+    padding:20px;
+    box-sizing:border-box;
+    max-height:80%;
+    overflow-y:auto;
+    color: white;
+}
+.history-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding-bottom:10px;
+    margin-bottom:15px;
+    border-bottom: 2px solid #5a99ff;
+}
+.history-header h3{
+    margin:0;
+    font-size:20px;
+    font-weight:700;
+    color: white;
+}
+.history-header .close-btn{
+    color:white;
+    font-size:24px;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+#historyList {
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+}
+/* History list items - MODIFIED */
+.hist-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+.hist-item span {
+    font-size: 16px;
+    color: white;
+}
+.hist-item span:first-child {
+    font-weight: bold;
+    flex: 1;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.hist-item span:nth-child(2) {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+}
+.hist-item span:last-child {
+    text-align: right;
+    flex: 1;
+}
+
+/* Icons - MODIFIED */
+.win-icon, .loss-icon, .pending-icon, .magic-wand-icon {
+    font-size: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.purple-dot {
+    width: 10px;
+    height: 10px;
+    background-color: #6a11cb;
+    border-radius: 50%;
+    display: inline-block;
+}
+.period-icon {
+    font-weight: bold;
+    color: #fff;
+    font-size: 18px;
+}
+.magic-wand-icon svg {
+    fill: white;
+}
+.meta-small{font-size:14px;color:rgba(255,255,255,0.85);opacity:0.95}
+
+</style>
+</head>
+<body>
+
+<iframe id="game-iframe" src="https://51gamel.com/#/register?invitationCode=73254304876"></iframe>
+
+<div class="top-panel" id="topPanel">
+  <div class="top-card">
+    <div style="display:flex;flex-direction:column;align-items:flex-start">
+      <div class="panel-item"><span class="dot-live"></span><span class="meta-small">LIVE</span></div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;align-items:flex-start">
+      <div class="panel-item"><div style="font-weight:800">WINGO</div></div>
+      <div class="panel-item meta-small" id="aiSource"> 1min </div>
+    </div>
+
+    <div style="display:flex;align-items:center">
+      <div style="font-weight:700;margin-right:8px">.</div>
+      <div class="panel-item" id="periodNo">#-</div>
+    </div>
+
+    <div style="display:flex;align-items:center" id="predNumbers"></div>
+
+    <div style="flex:1"></div>
+
+    <button class="close-btn" onclick="document.getElementById('topPanel').style.display='none'">✕</button>
+  </div>
+</div>
+
+<div class="fab" onclick="openHistory()">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 20c4.418 0 8-3.582 8-8s-3.582-8-8-8-8 3.582-8 8 3.582 8 8 8zm0-14c3.309 0 6 2.691 6 6s-2.691 6-6 6-6-2.691-6-6 2.691-6 6-6zm1 6h4v2h-6V7h2v5z"/></svg>
+</div>
+
+<div class="history-overlay" id="historyOverlay" aria-hidden="true">
+  <div class="history-header">
+    <h3>Record</h3>
+    <button class="close-btn" onclick="closeHistory()">✕</button>
+  </div>
+  <ul id="historyList"></ul>
+</div>
+
+<svg width="0" height="0"><defs>
+  <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0%" style="stop-color:#FFD700;stop-opacity:1" />
+    <stop offset="100%" style="stop-color:#FFA500;stop-opacity:1" />
+  </linearGradient>
+</defs></svg>
+
+<script>
+// IMPORTANT: You can easily change the website URL here.
+const websiteUrl = "https://tirangaagame.top/register";
+document.getElementById('game-iframe').src = websiteUrl;
+
+let predictionHistory = [];
+let currentPeriod = null;
+let lastPredictedPeriod = null;
+
+// ======================
+// 🧠 Naya Calculation System
+// ======================
+
+// IMPORTANT: Aap apni logic yahan daal sakte hain
+// Yeh function history ke results istemal karega aur 3 numbers predict karega.
+function myCalculation(history) {
+    // History ke results ki list (last 20 results)
+    const last20Results = history.slice(0, 20).map(item => Number(item.number));
+    
+    // ======================================
+    // ⚠️ Apni calculation yahan likhein
+    // Yeh sirf ek example hai. Isay apni logic se badal dein.
+    // ======================================
+    if (last20Results.length < 5) {
+        // Agar history kam hai to random numbers dein
+        return [
+            Math.floor(Math.random() * 10),
+            Math.floor(Math.random() * 10),
+            Math.floor(Math.random() * 10)
+        ];
+    }
+    
+    // Example: Pichle 5 numbers ka sum nikal kar prediction
+    const last5Numbers = last20Results.slice(0, 5);
+    const sum = last5Numbers.reduce((a, b) => a + b, 0);
+    
+    const num1 = (sum % 10);
+    const num2 = (last5Numbers[0] + last5Numbers[4]) % 10;
+    const num3 = (last5Numbers[2] + sum) % 10;
+
+    // Yahan teen numbers ka array return karen
+    return [num1, num2, num3];
+}
+
+// ======================
+// 🚀 Main Application Logic
+// ======================
+
+async function fetchGameResult() {
+  try {
+    const ts = Date.now();
+    const res = await fetch(`https://draw.ar-lottery01.com/WinGo/WinGo_1M/GetHistoryIssuePage.json?ts=${ts}`);
+    const json = await res.json();
+    return json?.data?.list || [];
+  } catch (e) {
+    console.warn('Fetch failed', e);
+    return [];
+  }
+}
+
+function renderNumberCircles(arr) {
+  return arr.map(n => `<div class="number-circle" style="width:40px;height:40px;margin:0 4px;font-size:16px;box-shadow:0 2px 5px rgba(0,0,0,0.3);">${n}</div>`).join('');
+}
+
+async function updatePanel() {
+  const data = await fetchGameResult();
+  if (!data.length) return;
+
+  currentPeriod = data[0].issueNumber;
+  const nextPeriod = (BigInt(currentPeriod) + 1n).toString();
+
+  const mapByIssue = {};
+  data.forEach(r => { mapByIssue[r.issueNumber] = r; });
+
+  predictionHistory.forEach(item => {
+    if (item.actual === null) {
+      const match = mapByIssue[item.period];
+      if (match) {
+        item.actual = [Number(match.number)]; 
+      }
+    }
+  });
+
+  if (lastPredictedPeriod !== nextPeriod) {
+    let predNums;
+    // Prediction ko localStorage se load karein
+    const storedPrediction = localStorage.getItem(`prediction_${nextPeriod}`);
+    if (storedPrediction) {
+      predNums = JSON.parse(storedPrediction);
+    } else {
+      // Agar prediction save nahi hai to nai calculation karen aur save kar lein
+      predNums = myCalculation(data);
+      localStorage.setItem(`prediction_${nextPeriod}`, JSON.stringify(predNums));
+    }
+    
+    lastPredictedPeriod = nextPeriod;
+    predictionHistory.unshift({ period: nextPeriod, predicted: predNums, actual: null });
+    if (predictionHistory.length > 40) predictionHistory.length = 40;
+  }
+
+  document.getElementById('periodNo').innerText = `#${nextPeriod.slice(-5)}`;
+  document.getElementById('predNumbers').innerHTML = renderNumberCircles(predictionHistory[0].predicted);
+
+  renderHistory();
+}
+
+function renderHistory() {
+  const historyEl = document.getElementById('historyList');
+  historyEl.innerHTML = '';
+  predictionHistory.forEach(item => {
+    let resultIconHTML = '';
+    let resultCircleHTML = '';
+
+    if (item.actual === null) {
+      resultIconHTML = `
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="2" fill="white"/>
+          <circle cx="6" cy="12" r="2" fill="white"/>
+          <circle cx="18" cy="12" r="2" fill="white"/>
+        </svg>
+      `;
+      resultCircleHTML = `<div class="result-circle" style="background:#ccc;">?</div>`;
+    } else {
+      const isWin = item.predicted.includes(item.actual[0]);
+      if (isWin) {
+        resultIconHTML = `
+          <svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="10" fill="#4CAF50"/>
+            <path d="M9 16.2L4.8 12L3.4 13.4L9 19L21 7L19.6 5.6L9 16.2Z" fill="white"/>
+          </svg>
+        `;
+        resultCircleHTML = `<div class="result-circle" style="background:#a5d6a7;">${item.actual[0]}</div>`;
+      } else {
+        resultIconHTML = `
+          <svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="10" fill="#F44336"/>
+            <path d="M12 10.6L16.4 6.2L17.8 7.6L13.4 12L17.8 16.4L16.4 17.8L12 13.4L7.6 17.8L6.2 16.4L10.6 12L6.2 7.6L12 10.6Z" fill="white"/>
+          </svg>
+        `;
+        resultCircleHTML = `<div class="result-circle" style="background:#ef9a9a;">${item.actual[0]}</div>`;
+      }
+    }
+
+    const predictedHTML = item.predicted.map(n => `<div class="number-circle" style="width:30px;height:30px;margin:0 2px;font-size:14px;box-shadow:0 2px 5px rgba(0,0,0,0.3);">${n}</div>`).join('');
+
+    const li = document.createElement('li');
+    li.className = 'hist-item';
+    li.innerHTML = `
+      <span>#${item.period.slice(-5)}</span>
+      <span style="display:flex;align-items:center;">
+        <span class="magic-wand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M19.99 11.99L12 4L4 11.99L12 19.99L19.99 11.99Z" stroke="white" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M12 4V2M4 12H2M20 12H22M12 20V22" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M7.07 7.07L5.66 5.66M16.93 16.93L15.52 15.52" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        ${predictedHTML}
+      </span>
+      <span>
+        ${resultCircleHTML}
+        ${resultIconHTML}
+      </span>
+    `;
+    historyEl.appendChild(li);
+  });
+}
+
+function openHistory() {
+  document.getElementById('historyOverlay').style.display = 'block';
+  renderHistory();
+}
+function closeHistory() {
+  document.getElementById('historyOverlay').style.display = 'none';
+}
+
+// IMPORTANT: Maine yeh line update ki hai
+window.onload = updatePanel;
+setInterval(updatePanel, 5000);
+</script>
+</body>
+</html>
